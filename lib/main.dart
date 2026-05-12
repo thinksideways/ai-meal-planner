@@ -347,22 +347,16 @@ class MealDetailPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFF4B0082)),
               ),
-              child: Row(
+              child: Column(
                 children: [
-                  const Icon(Icons.analytics, color: Color(0xFF9370DB)),
-                  const SizedBox(width: 12),
-                  Text(
-                    mealData.macros,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  _buildMacroRow(Icons.local_fire_department, mealData.calories),
+                  const SizedBox(height: 12),
+                  _buildMacroRow(Icons.fitness_center, mealData.protein),
+                  const SizedBox(height: 12),
+                  _buildMacroRow(Icons.bakery_dining, mealData.carbs),
                 ],
               ),
-            ),
-            const SizedBox(height: 32),
+            ),            const SizedBox(height: 32),
             Text(
               'Preparation',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -384,6 +378,25 @@ class MealDetailPage extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildMacroRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, color: const Color(0xFF9370DB), size: 20),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class SettingsPage extends StatefulWidget {
@@ -403,6 +416,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _isHalal = false;
   bool _isKeto = false;
   bool _isGlutenFree = false;
+  bool _isMeatRequired = false;
   List<String> _allergies = [];
 
   @override
@@ -421,6 +435,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _isHalal = settings['isHalal'] == 1;
       _isKeto = settings['isKeto'] == 1;
       _isGlutenFree = settings['isGlutenFree'] == 1;
+      _isMeatRequired = settings['isMeatRequired'] == 1;
       _allergies = allergies;
     });
   }
@@ -446,6 +461,9 @@ class _SettingsPageState extends State<SettingsPage> {
           break;
         case 'isGlutenFree':
           _isGlutenFree = value;
+          break;
+        case 'isMeatRequired':
+          _isMeatRequired = value;
           break;
       }
     });
@@ -488,6 +506,7 @@ class _SettingsPageState extends State<SettingsPage> {
           _buildSwitchTile('Halal', _isHalal, (val) => _toggleSetting('isHalal', val)),
           _buildSwitchTile('Keto', _isKeto, (val) => _toggleSetting('isKeto', val)),
           _buildSwitchTile('Gluten Free', _isGlutenFree, (val) => _toggleSetting('isGlutenFree', val)),
+          _buildSwitchTile('Daily Meat Required', _isMeatRequired, (val) => _toggleSetting('isMeatRequired', val)),
           const SizedBox(height: 32),
           const Divider(color: Color(0xFF4B0082)),
           const SizedBox(height: 24),

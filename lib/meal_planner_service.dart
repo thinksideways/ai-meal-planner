@@ -5,15 +5,25 @@ import 'database_helper.dart';
 class MealPlan {
   final String title;
   final String description;
-  final String macros;
+  final String calories;
+  final String protein;
+  final String carbs;
 
-  MealPlan({required this.title, required this.description, required this.macros});
+  MealPlan({
+    required this.title,
+    required this.description,
+    required this.calories,
+    required this.protein,
+    required this.carbs,
+  });
 
   factory MealPlan.fromJson(Map<String, dynamic> json) {
     return MealPlan(
       title: json['title'] ?? '',
       description: json['description'] ?? '',
-      macros: json['macros'] ?? '',
+      calories: json['calories'] ?? '',
+      protein: json['protein'] ?? '',
+      carbs: json['carbs'] ?? '',
     );
   }
 }
@@ -60,6 +70,11 @@ class MealPlannerService {
     if (settings['isKeto'] == 1) dietTypes.add('Keto');
     if (settings['isGlutenFree'] == 1) dietTypes.add('Gluten Free');
 
+    String constraints = 'Diet Types: ${dietTypes.isEmpty ? 'None' : dietTypes.join(', ')}';
+    if (settings['isMeatRequired'] == 1) {
+      constraints += '\n- REQUIREMENT: Include at least one meal that contains meat (beef, chicken, pork, etc.) every day.';
+    }
+
     final prompt = '''
       You are an expert nutritionist. Generate a 1-day meal plan based on these requirements:
       
@@ -69,15 +84,33 @@ class MealPlannerService {
       - Carbs: ${carbs.toStringAsFixed(0)}g
       
       DIETARY CONSTRAINTS:
-      - Diet Types: ${dietTypes.isEmpty ? 'None' : dietTypes.join(', ')}
+      - $constraints
       - STRICT ALLERGIES (DO NOT INCLUDE THESE): ${allergies.isEmpty ? 'None' : allergies.join(', ')}
       
       OUTPUT FORMAT:
       Return ONLY a JSON object with this exact structure:
       {
-        "breakfast": {"title": "...", "description": "...", "macros": "..."},
-        "lunch": {"title": "...", "description": "...", "macros": "..."},
-        "dinner": {"title": "...", "description": "...", "macros": "..."}
+        "breakfast": {
+          "title": "...", 
+          "description": "...", 
+          "calories": "... kcal",
+          "protein": "...g protein",
+          "carbs": "...g carbs"
+        },
+        "lunch": {
+          "title": "...", 
+          "description": "...", 
+          "calories": "... kcal",
+          "protein": "...g protein",
+          "carbs": "...g carbs"
+        },
+        "dinner": {
+          "title": "...", 
+          "description": "...", 
+          "calories": "... kcal",
+          "protein": "...g protein",
+          "carbs": "...g carbs"
+        }
       }
     ''';
 

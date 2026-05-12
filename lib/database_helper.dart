@@ -19,9 +19,16 @@ class DatabaseHelper {
     String path = join(await getDatabasesPath(), 'meal_planner.db');
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
+  }
+
+  Future _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE settings ADD COLUMN isMeatRequired INTEGER DEFAULT 0');
+    }
   }
 
   Future _onCreate(Database db, int version) async {
@@ -33,7 +40,8 @@ class DatabaseHelper {
         isKosher INTEGER,
         isHalal INTEGER,
         isKeto INTEGER,
-        isGlutenFree INTEGER
+        isGlutenFree INTEGER,
+        isMeatRequired INTEGER
       )
     ''');
     await db.execute('''
@@ -52,6 +60,7 @@ class DatabaseHelper {
       'isHalal': 0,
       'isKeto': 0,
       'isGlutenFree': 0,
+      'isMeatRequired': 0,
     });
   }
 
