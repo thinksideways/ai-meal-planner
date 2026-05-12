@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'database_helper.dart';
+import 'meal_planner_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,15 +42,61 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class MyHomePage extends StatelessWidget {
+class MyHomePage extends StatefulWidget {
   final String title;
   const MyHomePage({super.key, required this.title});
+
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  final MealPlannerService _mealPlannerService = MealPlannerService();
+  final TextEditingController _proteinController = TextEditingController();
+  final TextEditingController _carbsController = TextEditingController();
+  final TextEditingController _caloriesController = TextEditingController();
+
+  DailyMealPlan? _currentPlan;
+  bool _isLoading = false;
+
+  Future<void> _planMeals() async {
+    final protein = double.tryParse(_proteinController.text) ?? 0;
+    final carbs = double.tryParse(_carbsController.text) ?? 0;
+    final calories = double.tryParse(_caloriesController.text) ?? 0;
+
+    if (protein == 0 || carbs == 0 || calories == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter valid targets for all nutrients.')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final plan = await _mealPlannerService.generateMealPlan(
+        protein: protein,
+        carbs: carbs,
+        calories: calories,
+      );
+      setState(() {
+        _currentPlan = plan;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: ${e.toString()}')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(widget.title),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
@@ -66,11 +113,23 @@ class MyHomePage extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: ListView(
           children: [
-            const MealCard(mealName: 'Breakfast'),
+            MealCard(
+              mealName: 'Breakfast',
+              mealData: _currentPlan?.breakfast,
+              isLoading: _isLoading,
+            ),
             const SizedBox(height: 16),
-            const MealCard(mealName: 'Lunch'),
+            MealCard(
+              mealName: 'Lunch',
+              mealData: _currentPlan?.lunch,
+              isLoading: _isLoading,
+            ),
             const SizedBox(height: 16),
-            const MealCard(mealName: 'Dinner'),
+            MealCard(
+              mealName: 'Dinner',
+              mealData: _currentPlan?.dinner,
+              isLoading: _isLoading,
+            ),
             const SizedBox(height: 32),
             const Divider(color: Color(0xFF4B0082)),
             const SizedBox(height: 24),
@@ -82,16 +141,14 @@ class MyHomePage extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 16),
-            const NutrientField(label: 'Protein (g)'),
+            NutrientField(label: 'Protein (g)', controller: _proteinController),
             const SizedBox(height: 12),
-            const NutrientField(label: 'Carbs (g)'),
+            NutrientField(label: 'Carbs (g)', controller: _carbsController),
             const SizedBox(height: 12),
-            const NutrientField(label: 'Calories'),
+            NutrientField(label: 'Calories', controller: _caloriesController),
             const SizedBox(height: 32),
             ElevatedButton(
-              onPressed: () {
-                // Future implementation for Gemini API call
-              },
+              onPressed: _isLoading ? null : _planMeals,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF4B0082),
                 foregroundColor: Colors.white,
@@ -101,10 +158,19 @@ class MyHomePage extends StatelessWidget {
                 ),
                 elevation: 4,
               ),
-              child: const Text(
-                'Plan Meals',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
+              child: _isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'Plan Meals',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
             ),
             const SizedBox(height: 32),
           ],
@@ -116,12 +182,14 @@ class MyHomePage extends StatelessWidget {
 
 class NutrientField extends StatelessWidget {
   final String label;
+  final TextEditingController controller;
 
-  const NutrientField({super.key, required this.label});
+  const NutrientField({super.key, required this.label, required this.controller});
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      controller: controller,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
         labelText: label,
@@ -147,22 +215,34 @@ class NutrientField extends StatelessWidget {
 
 class MealCard extends StatelessWidget {
   final String mealName;
+  final MealPlan? mealData;
+  final bool isLoading;
 
-  const MealCard({super.key, required this.mealName});
+  const MealCard({
+    super.key,
+    required this.mealName,
+    this.mealData,
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => MealDetailPage(mealName: mealName),
-            ),
-          );
-        },
+        onTap: mealData == null
+            ? null
+            : () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MealDetailPage(
+                      mealName: mealName,
+                      mealData: mealData!,
+                    ),
+                  ),
+                );
+              },
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,8 +252,17 @@ class MealCard extends StatelessWidget {
                 flex: 2,
                 child: Container(
                   color: const Color(0xFF4B0082).withAlpha(128),
-                  child: const Center(
-                    child: Icon(Icons.fastfood, color: Colors.white54),
+                  child: Center(
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white54,
+                            ),
+                          )
+                        : const Icon(Icons.fastfood, color: Colors.white54),
                   ),
                 ),
               ),
@@ -185,13 +274,28 @@ class MealCard extends StatelessWidget {
                     vertical: 32.0,
                     horizontal: 16.0,
                   ),
-                  child: Text(
-                    mealName,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        mealName,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: const Color(0xFF9370DB),
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                            ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        mealData?.title ?? 'No plan generated',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -205,8 +309,13 @@ class MealCard extends StatelessWidget {
 
 class MealDetailPage extends StatelessWidget {
   final String mealName;
+  final MealPlan mealData;
 
-  const MealDetailPage({super.key, required this.mealName});
+  const MealDetailPage({
+    super.key,
+    required this.mealName,
+    required this.mealData,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -214,10 +323,59 @@ class MealDetailPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(mealName),
       ),
-      body: Center(
-        child: Text(
-          mealName,
-          style: Theme.of(context).textTheme.displayMedium,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              mealData.title,
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A0033),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF4B0082)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.analytics, color: Color(0xFF9370DB)),
+                  const SizedBox(width: 12),
+                  Text(
+                    mealData.macros,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
+            Text(
+              'Preparation',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: const Color(0xFF9370DB),
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              mealData.description,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 18,
+                height: 1.6,
+              ),
+            ),
+          ],
         ),
       ),
     );
