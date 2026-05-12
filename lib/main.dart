@@ -110,69 +110,68 @@ class _MyHomePageState extends State<MyHomePage> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Column(
           children: [
-            MealCard(
-              mealName: 'Breakfast',
-              mealData: _currentPlan?.breakfast,
-              isLoading: _isLoading,
-            ),
-            const SizedBox(height: 16),
-            MealCard(
-              mealName: 'Lunch',
-              mealData: _currentPlan?.lunch,
-              isLoading: _isLoading,
-            ),
-            const SizedBox(height: 16),
-            MealCard(
-              mealName: 'Dinner',
-              mealData: _currentPlan?.dinner,
-              isLoading: _isLoading,
-            ),
-            const SizedBox(height: 32),
-            const Divider(color: Color(0xFF4B0082)),
-            const SizedBox(height: 24),
-            Text(
-              'Target Daily Nutrients',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                children: [
+                  MealCard(
+                    mealName: 'Breakfast',
+                    mealData: _currentPlan?.breakfast,
+                    isLoading: _isLoading,
                   ),
-            ),
-            const SizedBox(height: 16),
-            NutrientField(label: 'Protein (g)', controller: _proteinController),
-            const SizedBox(height: 12),
-            NutrientField(label: 'Carbs (g)', controller: _carbsController),
-            const SizedBox(height: 12),
-            NutrientField(label: 'Calories', controller: _caloriesController),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: _isLoading ? null : _planMeals,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4B0082),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 4,
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
+                  const SizedBox(height: 12),
+                  MealCard(
+                    mealName: 'Lunch',
+                    mealData: _currentPlan?.lunch,
+                    isLoading: _isLoading,
+                  ),
+                  const SizedBox(height: 12),
+                  MealCard(
+                    mealName: 'Dinner',
+                    mealData: _currentPlan?.dinner,
+                    isLoading: _isLoading,
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(color: Color(0xFF4B0082)),
+                  const SizedBox(height: 12),
+                  NutrientField(label: 'Protein (g)', controller: _proteinController),
+                  const SizedBox(height: 8),
+                  NutrientField(label: 'Carbs (g)', controller: _carbsController),
+                  const SizedBox(height: 8),
+                  NutrientField(label: 'Calories', controller: _caloriesController),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _isLoading ? null : _planMeals,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF4B0082),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    )
-                  : const Text(
-                      'Plan Meals',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      elevation: 4,
                     ),
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text(
+                            'Plan Meals',
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
-            const SizedBox(height: 32),
           ],
         ),
       ),
@@ -191,9 +190,11 @@ class NutrientField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.number,
+      style: const TextStyle(fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70),
+        labelStyle: const TextStyle(color: Colors.white70, fontSize: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         filled: true,
         fillColor: const Color(0xFF1A0033),
         border: OutlineInputBorder(
@@ -255,14 +256,14 @@ class MealCard extends StatelessWidget {
                   child: Center(
                     child: isLoading
                         ? const SizedBox(
-                            height: 24,
-                            width: 24,
+                            height: 20,
+                            width: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               color: Colors.white54,
                             ),
                           )
-                        : const Icon(Icons.fastfood, color: Colors.white54),
+                        : const Icon(Icons.fastfood, color: Colors.white54, size: 20),
                   ),
                 ),
               ),
@@ -271,30 +272,33 @@ class MealCard extends StatelessWidget {
                 flex: 8,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: 32.0,
+                    vertical: 16.0,
                     horizontal: 16.0,
                   ),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         mealName,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: const Color(0xFF9370DB),
                               fontWeight: FontWeight.bold,
-                              letterSpacing: 1.2,
+                              letterSpacing: 1.1,
                             ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        mealData?.title ?? 'No plan generated',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      if (mealData != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          mealData!.title,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ],
                   ),
                 ),

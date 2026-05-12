@@ -50,7 +50,7 @@ class MealPlannerService {
     final settings = await _dbHelper.getSettings();
     final allergies = await _dbHelper.getAllergies();
 
-    final model = GenerativeModel(model: 'gemini-1.5-flash', apiKey: _apiKey);
+    final model = GenerativeModel(model: 'gemini-3.1-flash-lite', apiKey: _apiKey);
 
     final dietTypes = <String>[];
     if (settings['isVegan'] == 1) dietTypes.add('Vegan');
