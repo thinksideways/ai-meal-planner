@@ -13,31 +13,31 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'AI Meal Planner',
+      title: 'Plaite',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4B0082),
+          seedColor: const Color(0xFF007ACC),
           brightness: Brightness.dark,
-          surface: const Color(0xFF1A0033),
+          surface: const Color(0xFF001F3F),
         ),
-        scaffoldBackgroundColor: const Color(0xFF0D001A),
+        scaffoldBackgroundColor: const Color(0xFF000D1A),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF2E0854),
+          backgroundColor: Color(0xFF002244),
           foregroundColor: Colors.white,
           elevation: 4,
         ),
         cardTheme: CardThemeData(
-          color: const Color(0xFF2E0854),
+          color: const Color(0xFF002244),
           elevation: 8,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Color(0xFF4B0082), width: 1),
+            side: const BorderSide(color: Color(0xFF007ACC), width: 1),
           ),
         ),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'AI Meal Planner'),
+      home: const MyHomePage(title: 'Plaite'),
     );
   }
 }
@@ -115,38 +115,38 @@ class _MyHomePageState extends State<MyHomePage> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                padding: const EdgeInsets.symmetric(vertical: 24.0),
                 children: [
                   MealCard(
                     mealName: 'Breakfast',
                     mealData: _currentPlan?.breakfast,
                     isLoading: _isLoading,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   MealCard(
                     mealName: 'Lunch',
                     mealData: _currentPlan?.lunch,
                     isLoading: _isLoading,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   MealCard(
                     mealName: 'Dinner',
                     mealData: _currentPlan?.dinner,
                     isLoading: _isLoading,
                   ),
-                  const SizedBox(height: 16),
-                  const Divider(color: Color(0xFF4B0082)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 48),
+                  const Divider(color: Color(0xFF007ACC), thickness: 2),
+                  const SizedBox(height: 32),
                   NutrientField(label: 'Protein (g)', controller: _proteinController),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   NutrientField(label: 'Carbs (g)', controller: _carbsController),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   NutrientField(label: 'Calories', controller: _caloriesController),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: _isLoading ? null : _planMeals,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4B0082),
+                      backgroundColor: const Color(0xFF005BB5),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -156,8 +156,8 @@ class _MyHomePageState extends State<MyHomePage> {
                     ),
                     child: _isLoading
                         ? const SizedBox(
-                            height: 20,
-                            width: 20,
+                            height: 24,
+                            width: 24,
                             child: CircularProgressIndicator(
                               color: Colors.white,
                               strokeWidth: 2,
@@ -194,20 +194,20 @@ class NutrientField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(color: Colors.white70, fontSize: 13),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         filled: true,
-        fillColor: const Color(0xFF1A0033),
+        fillColor: const Color(0xFF001F3F),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF4B0082)),
+          borderSide: const BorderSide(color: Color(0xFF007ACC)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF4B0082), width: 1),
+          borderSide: const BorderSide(color: Color(0xFF007ACC), width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF9370DB), width: 2),
+          borderSide: const BorderSide(color: Color(0xFF00BFFF), width: 2),
         ),
       ),
     );
@@ -252,18 +252,18 @@ class MealCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Container(
-                  color: const Color(0xFF4B0082).withAlpha(128),
+                  color: const Color(0xFF007ACC).withAlpha(128),
                   child: Center(
                     child: isLoading
                         ? const SizedBox(
-                            height: 20,
-                            width: 20,
+                            height: 24,
+                            width: 24,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               color: Colors.white54,
                             ),
                           )
-                        : const Icon(Icons.fastfood, color: Colors.white54, size: 20),
+                        : const Icon(Icons.fastfood, color: Colors.white54, size: 28),
                   ),
                 ),
               ),
@@ -272,7 +272,7 @@ class MealCard extends StatelessWidget {
                 flex: 8,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: 16.0,
+                    vertical: 24.0,
                     horizontal: 16.0,
                   ),
                   child: Column(
@@ -282,7 +282,7 @@ class MealCard extends StatelessWidget {
                       Text(
                         mealName,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: const Color(0xFF9370DB),
+                              color: const Color(0xFF00BFFF),
                               fontWeight: FontWeight.bold,
                               letterSpacing: 1.1,
                             ),
@@ -343,9 +343,9 @@ class MealDetailPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A0033),
+                color: const Color(0xFF001F3F),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF4B0082)),
+                border: Border.all(color: const Color(0xFF007ACC)),
               ),
               child: Column(
                 children: [
@@ -360,7 +360,7 @@ class MealDetailPage extends StatelessWidget {
             Text(
               'Preparation',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: const Color(0xFF9370DB),
+                    color: const Color(0xFF00BFFF),
                     fontWeight: FontWeight.bold,
                   ),
             ),
@@ -382,7 +382,7 @@ class MealDetailPage extends StatelessWidget {
   Widget _buildMacroRow(IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFF9370DB), size: 20),
+        Icon(icon, color: const Color(0xFF00BFFF), size: 20),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
@@ -508,7 +508,7 @@ class _SettingsPageState extends State<SettingsPage> {
           _buildSwitchTile('Gluten Free', _isGlutenFree, (val) => _toggleSetting('isGlutenFree', val)),
           _buildSwitchTile('Daily Meat Required', _isMeatRequired, (val) => _toggleSetting('isMeatRequired', val)),
           const SizedBox(height: 32),
-          const Divider(color: Color(0xFF4B0082)),
+          const Divider(color: Color(0xFF007ACC)),
           const SizedBox(height: 24),
           Text(
             'Food Allergies',
@@ -527,7 +527,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     labelText: 'Add Allergy',
                     labelStyle: const TextStyle(color: Colors.white70),
                     filled: true,
-                    fillColor: const Color(0xFF1A0033),
+                    fillColor: const Color(0xFF001F3F),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -537,7 +537,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(Icons.add_circle, color: Color(0xFF9370DB), size: 32),
+                icon: const Icon(Icons.add_circle, color: Color(0xFF00BFFF), size: 32),
                 onPressed: _addAllergy,
               ),
             ],
@@ -551,7 +551,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 label: Text(allergy),
                 onDeleted: () => _removeAllergy(allergy),
                 deleteIcon: const Icon(Icons.close, size: 18, color: Colors.white70),
-                backgroundColor: const Color(0xFF2E0854),
+                backgroundColor: const Color(0xFF002244),
                 labelStyle: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w500,
@@ -560,7 +560,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4), // Sharper corners for ribbon look
-                  side: const BorderSide(color: Color(0xFF4B0082), width: 1.5),
+                  side: const BorderSide(color: Color(0xFF007ACC), width: 1.5),
                 ),
                 elevation: 4,
                 shadowColor: Colors.black,
@@ -577,8 +577,8 @@ class _SettingsPageState extends State<SettingsPage> {
       title: Text(title, style: const TextStyle(color: Colors.white)),
       value: value,
       onChanged: onChanged,
-      activeTrackColor: const Color(0xFF4B0082),
-      activeThumbColor: const Color(0xFF9370DB),
+      activeTrackColor: const Color(0xFF005BB5),
+      activeThumbColor: const Color(0xFF00BFFF),
       contentPadding: EdgeInsets.zero,
     );
   }

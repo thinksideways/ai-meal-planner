@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ai_meal_planner/main.dart';
+import 'package:plaite/main.dart';
 import 'package:flutter/material.dart';
 
 void main() {

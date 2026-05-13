@@ -1,17 +1,37 @@
-# ai_meal_planner
+# Plaite
 
-A new Flutter project.
+Flutter application with Gemini integration that suggests a breakfast, lunch, and dinner based on your provided macros and dietary preferences.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+### Add your `env.json` file with your Gemini API key to the root of the project
 
-A few resources to get you started if this is your first Flutter project:
+```
+{
+    "GEMINI_API_KEY": "insert your Gemini API key here"
+}
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### Run your project and select the device you'd like to target based on Flutter prompts
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+In terminal run `flutter run --dart-define-from-file=env.json`.  Ensure you remember the `--dart-define-from` flag or you won't have an API key for Gemini in your build.
+
+## Example pages
+
+App Icon
+![App Icon](app-demo-screens/app-icon.png)
+
+Home Page
+![Home Page](app-demo-screens/meals-home-page.png)
+
+Breakfast Page
+![Breakfast Page](app-demo-screens/meals-breakfast-page.png)
+
+Lunch Page
+![Lunch Page](app-demo-screens/meals-lunch-page.png)
+
+Dinner Page
+![Dinner Page](app-demo-screens/meals-dinner-page.png)
+
+Settings Page
+![Settings Page](app-demo-screens/settings-example.png)
